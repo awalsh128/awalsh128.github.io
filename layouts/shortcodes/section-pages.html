@@ -1,0 +1,6 @@
+{{- /* Bulleted list of the pages under the current section, newest first, with each page's summary. */ -}}
+<ul>
+  {{- range .Page.RegularPages.ByDate.Reverse }}
+  <li><a href="{{ .RelPermalink }}">{{ .Title }}</a> - {{ .Params.summary }}</li>
+  {{- end }}
+</ul>

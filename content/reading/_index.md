@@ -1,11 +1,17 @@
 ---
 title: "Reading"
 summary: "Reading list for topics related to Software."
-lastmod: 2026-10-15T00:00:00-07:00
+lastmod: 2026-11-30T00:00:00-08:00
+# A section (for the recap pages under it) that keeps the single page look: contents, comments, no page grid.
+layout: single
 ---
 
 Some computer based reading I have enjoyed over the years. For everything else I'm reading, see
 [My GoodReads](https://www.goodreads.com/user/show/136662718-andrew).
+
+## Book Recaps
+
+{{< section-pages >}}
 
 ## Cyberpunk &amp; Hard Sci-Fi
 

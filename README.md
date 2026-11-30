@@ -32,7 +32,8 @@ passes its arguments to `hugo server`.
 | ------------------- | --------------------------------------------------------------- |
 | `content/posts/`    | Blog posts; `YYYY-MM-DD-slug.md` sets the date and `/slug/` URL |
 | `content/_index.md` | Homepage content (projects list above recent posts)             |
-| `content/*.md`      | Standalone pages (reading, resume)                              |
+| `content/*.md`      | Standalone pages (resume, API)                                  |
+| `content/reading/`  | Reading list (`_index.md`) and one page per book recap          |
 | `static/`           | Files copied as-is (`/assets/...` images and PDFs, `CNAME`)     |
 | `assets/img/`       | Images processed by the theme (avatar, homepage background)     |
 | `assets/icons/`     | Custom icons; the file name is the author-link key and tooltip  |
