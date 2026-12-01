@@ -58,7 +58,7 @@ stash.
 - If you find a draft in this repo, move it to the private repo and remove it here.
 - A draft is ready when Andrew says so: set `draft: false` in its front matter in the private repo. Its
   Publish posts workflow then opens the PR here (`publish/<slug>`), or run `scripts/publish_draft.sh` by hand
-  (the script's header says what it does; `-n` lists what it would publish). The script commits nothing:
-  commit the deletions in the private repo, then commit the new posts here on a branch and open a PR. Drafts
-  with no `draft` key or `draft: true` are never published. The Octo STS policy that lets the workflow open
-  the PR is `.github/chainguard/publish-post.sts.yaml`.
+  (the script's header says what it does; `-n` lists what it would publish). Run by hand, the script opens no
+  PR: it commits the new posts here and pushes `main`, which deploys them, then commits and pushes their
+  deletion in the private repo. Drafts with no `draft` key or `draft: true` are never published. The Octo STS
+  policy that lets the workflow open the PR is `.github/chainguard/publish-post.sts.yaml`.

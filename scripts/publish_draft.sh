@@ -8,18 +8,21 @@
 #   2. copies it to content/posts/ without agent prompt files (agent.md) and drops the `draft: false` line, since
 #      published posts don't carry the key,
 #   3. builds the site once as production does, to check what was copied,
-#   4. removes it from the private repo and stages the deletion there (not with --keep-source).
+#   4. commits it here and pushes main, which deploys the site (not with --keep-source),
+#   5. removes it from the private repo, then commits and pushes that deletion (not with --keep-source).
 #
-# Drafts with no `draft` key or `draft: true` are left alone. Nothing is committed or pushed: review the result, then
-# commit and push the private repo's deletions and open a PR here for the new posts.
+# Drafts with no `draft` key or `draft: true` are left alone. Run it on an up to date main. Each commit holds only the
+# post's own paths, so other changes in either working tree are left as they are. The private repo loses a post only
+# after the push here went through.
 #
 # Usage:
 #   scripts/publish_draft.sh              publish every draft marked `draft: false`
 #   scripts/publish_draft.sh <name>...    only these drafts, by name (2026-11-21-skills)
 #   scripts/publish_draft.sh -n           list what would be published, change nothing
-#   scripts/publish_draft.sh --keep-source   copy the posts but leave them in the private repo. The publish-posts
-#                                         workflow uses it: the post stays until its PR merges, and the private
-#                                         repo's remove-published workflow clears it afterwards.
+#   scripts/publish_draft.sh --keep-source   copy the posts and stop: nothing is committed or pushed, and they stay in
+#                                         the private repo. The publish-posts workflow uses it: it opens the PR,
+#                                         and the private repo's remove-published workflow clears the post after
+#                                         the merge.
 #
 # DRAFTS_REPO sets the private repo's path (default: ../awalsh128.github.io.private).
 
@@ -115,6 +118,13 @@ fi
 printf '  %s\n' "${ready[@]}" >&2
 [[ ${dry_run} -eq 1 ]] && exit 0
 
+# Publishing pushes main, so check that it can before copying anything.
+if [[ ${keep_source} -eq 0 ]]; then
+  [[ "$(git -C "${root}" branch --show-current)" == "main" ]] || fail "switch to main first: publishing pushes main"
+  git -C "${root}" fetch -q origin main
+  git -C "${root}" merge-base --is-ancestor origin/main HEAD || fail "main is behind origin/main: pull first"
+fi
+
 copied=()
 undo() {
   local c
@@ -151,12 +161,24 @@ if [[ ${keep_source} -eq 1 ]]; then
 fi
 
 for name in "${ready[@]}"; do
+  git -C "${root}" add -- "content/posts/${name}"
+  git -C "${root}" commit -q -m "feat(post): publish ${name%.md}" -- "content/posts/${name}"
+done
+git -C "${root}" push -q origin main || fail "the push failed: the posts are committed here and still in the private repo"
+
+# Only paths that are in the private repo's HEAD can be committed as deletions; a draft never committed just goes.
+tracked=()
+for name in "${ready[@]}"; do
+  [[ -z "$(git -C "${drafts_repo}" ls-tree --name-only HEAD -- "posts/${name}")" ]] || tracked+=("posts/${name}")
   git -C "${drafts_repo}" rm -r -q --cached --ignore-unmatch -- "posts/${name}"
   rm -rf "${drafts_repo:?}/posts/${name}"
   info "published ${name}"
 done
+if [[ ${#tracked[@]} -gt 0 ]]; then
+  git -C "${drafts_repo}" commit -q -m "chore: remove posts now published
 
-branch="$(git -C "${root}" branch --show-current)"
-[[ "${branch}" != "main" ]] || info "you are on main: create a branch before committing"
-info "next: commit the deletions in ${drafts_repo}, then commit the new posts here and open a PR"
+$(printf -- '- %s\n' "${ready[@]}")" -- "${tracked[@]}"
+  git -C "${drafts_repo}" push -q || fail "pushed the posts, but not the removal in ${drafts_repo}: push it by hand"
+fi
+info "pushed ${#ready[@]} post(s) to main and removed them from ${drafts_repo}"
 [[ ${blocked} -eq 0 ]] || exit 1
