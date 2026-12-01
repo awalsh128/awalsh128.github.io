@@ -1,0 +1,28 @@
+{{- /*
+Audio player for a file in the page bundle, with its title and a download link below it:
+{{< audio src="recap.mp3" title="Highlights (20 min)" >}}. Use one per file to offer several versions.
+
+  src    audio file beside the page's index.md (required)
+  title  name shown under the player and used as its accessible label; defaults to the file name
+
+The browser fetches the file only when the reader presses play (preload="none"), so a large file doesn't slow the
+page down.
+*/ -}}
+{{- $src := .Get "src" -}}
+{{- if not $src -}}
+  {{- errorf "%s: audio needs a src file" .Position -}}
+{{- else -}}
+  {{- with .Page.Resources.GetMatch $src -}}
+    {{- $title := $.Get "title" | default $src -}}
+    <figure class="audio-player">
+      <audio class="block w-full" controls preload="none" aria-label="{{ $title }}">
+        <source src="{{ .RelPermalink }}" type="{{ .MediaType.Type }}">
+      </audio>
+      <figcaption>
+        <strong>{{ $title }}</strong> · <a href="{{ .RelPermalink }}" download>Download MP3</a>
+      </figcaption>
+    </figure>
+  {{- else -}}
+    {{- errorf "%s: audio file %q not found beside the page" $.Position $src -}}
+  {{- end -}}
+{{- end -}}

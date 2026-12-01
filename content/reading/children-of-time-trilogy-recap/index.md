@@ -9,6 +9,13 @@ make. This is a complete recap of _Children of Time_, _Children of Ruin_ and _Ch
 major character, the sequence of events in each book, and how each one hands off to the next — finishing with
 the threads _Children of Strife_ is positioned to pick up. It spoils all three books thoroughly, on purpose.
 
+Two audio versions get a listener ready for _Children of Strife_ without retelling each book's plot. The
+narration is AI-generated: a synthetic voice (Kokoro) reading a spoken adaptation of this page.
+
+{{< audio src="recap-short.mp3" title="Short overview (7 min)" >}}
+
+{{< audio src="recap-highlights.mp3" title="Highlights (19 min)" >}}
+
 ## At a glance
 
 ![Diagram of one terraforming programme leading to four worlds. Children of Time covers Kern's World, Children of Ruin covers Damascus and Nod, and Children of Memory covers Rourke and Imir. All lead to one pan-species culture, leaving the alien builders as an open thread.](sequence.png)
