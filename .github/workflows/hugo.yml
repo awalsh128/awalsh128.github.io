@@ -78,3 +78,22 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+  # lykotek.com republishes posts tagged Article; its workflow reads them from the site just deployed.
+  sync-lykotek:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write # For OIDC: exchanged with Octo STS for a token that can start lykotek.com's workflow.
+    steps:
+      - name: Create lykotek.com token
+        id: octo-sts
+        uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05 # v1.1.1
+        with:
+          scope: awalsh128/lykotek.com
+          identity: sync-posts
+      - name: Start the post sync
+        env:
+          GH_TOKEN: ${{ steps.octo-sts.outputs.token }}
+        run: gh workflow run sync-posts.yml --repo awalsh128/lykotek.com --ref main

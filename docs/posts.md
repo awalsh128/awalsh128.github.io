@@ -103,9 +103,10 @@ the language(s) shown in code, then the platform, then the topic:
   `Concurrency`, `Data Acquisition`, `Databases`, `Logging`, `Open Source` (project releases), `Performance`,
   `Reliability`, `Security`, `Software Design`, `Static Analysis`, `System Administration`, `Testing`.
 - Cross-posting: `Article` marks a post to republish on lykotek.com. Hugo exports these posts to
-  `/tags/article/lykotek.json` (`layouts/_default/term.lykotekexport.json`), and lykotek.com's sync script
-  copies them from the live site. It doesn't count toward the 1-4 tags. Everything in a tagged post also
-  becomes public on the Lykotek business site, so use it only for posts that belong there.
+  `/tags/article/lykotek.json` (`layouts/_default/term.lykotekexport.json`), and each deploy starts
+  lykotek.com's sync workflow, which copies them from the live site and publishes them there. It doesn't count
+  toward the 1-4 tags. Everything in a tagged post also becomes public on the Lykotek business site, so use it
+  only for posts that belong there.
 
 Spell tags exactly as listed; Hugo merges tags case-insensitively into one URL, so `vscode` and `VSCode` would
 collide. Add a new topic only when it is the main subject of the post.
