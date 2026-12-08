@@ -19,7 +19,7 @@ Instructions for AI agents (Claude Code, Codex, Copilot, Cursor, ...) working in
 
 ## Read before you start
 
-- Writing or editing a post (bundles, links to other posts, code blocks, math, callouts, tags):
+- Writing or editing a post (bundles, links to other posts, references, code blocks, math, callouts, tags):
   [docs/posts.md](docs/posts.md).
 - Any prose for the site or on Andrew's behalf (posts, page copy, reading list, release notes): never invent
   his experiences or opinions; leave a `TODO(andrew):` placeholder for what's needed.

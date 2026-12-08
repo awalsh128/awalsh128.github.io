@@ -31,6 +31,26 @@ name under `content/`, with the date and without `.md`; add `#heading` for a sec
 `layouts/_default/_markup/render-link.html` fills in the post's title and published URL, so the link survives
 title changes. Give link text to override the title. An empty link that isn't a page fails the build.
 
+## References
+
+Cite sources with numbered footnotes (`[^1]`) and define them in a `## References` section at the end of the
+post. Hugo renders each marker as an anchor to its reference, with a link back. Use footnotes for sources that
+back a claim or quote, and for other projects, tools and docs the post relies on. Keep plain inline links for
+the post's own project (its repo, README, issues), for Wikipedia-style definitions of a term, and for links to
+other posts here.
+
+Write each reference as `Author(s) (Year). [Title](URL). Venue or site.`, leaving out the year when the page
+has none, and add what was read when only part of it was (see `2026-12-01-agentic-ai-is-not-a-multiplier`).
+Number footnotes in order of first use and reuse a number for a source cited twice.
+
+```markdown
+GitHub Spec Kit[^1] asks about ambiguity before code is written.
+
+## References
+
+[^1]: GitHub. [Spec Kit](https://github.com/github/spec-kit). Toolkit for spec-driven development.
+```
+
 ## Source files and code blocks
 
 To show a whole source file, put it in the page bundle and use `{{< code-include source="script.sh" >}}`
