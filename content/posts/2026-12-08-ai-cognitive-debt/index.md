@@ -1,5 +1,5 @@
 ---
-title: "AI and Cogitive Debt"
+title: "AI and Cognitive Debt"
 date: "2026-12-08T00:00:00.000-07:00"
 author: awalsh128
 tags:
