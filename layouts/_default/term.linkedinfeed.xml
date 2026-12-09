@@ -1,6 +1,6 @@
 {{- /*
-RSS feed of the posts tagged Article, published at /tags/article/linkedin.xml for an RSS-to-LinkedIn service
-to post from (Andrew's profile and the Lykotek page). Enabled only by content/tags/article/_index.md.
+RSS feed of the posts tagged Article, published at /tags/article/linkedin.xml for lykotek.com's Sync posts
+workflow, which opens an issue per new post with the text to share on LinkedIn by hand. Enabled only by content/tags/article/_index.md.
 
 Each item's description is the post's opening paragraph as plain text, so the LinkedIn post reads as that
 paragraph plus a link to the post. The opening paragraph is the first block of prose in the Markdown, skipping
