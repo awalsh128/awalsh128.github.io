@@ -1,0 +1,50 @@
+{{- /*
+RSS feed of the posts tagged Article, published at /tags/article/linkedin.xml for an RSS-to-LinkedIn service
+to post from (Andrew's profile and the Lykotek page). Enabled only by content/tags/article/_index.md.
+
+Each item's description is the post's opening paragraph as plain text, so the LinkedIn post reads as that
+paragraph plus a link to the post. The opening paragraph is the first block of prose in the Markdown, skipping
+images, HTML, callouts, headings, lists, code and shortcodes. When it ends with a colon it only introduces a
+list, so the post's front matter summary is used instead.
+*/ -}}
+{{- /* A block starting with any of these is not prose: HTML or comment, callout, heading, image, list, table,
+shortcode, code fence. */ -}}
+{{- $nonProse := "^(<|>|#|!|-|\\*|\\+|\\||\\{\\{|`|[0-9]+\\.)" -}}
+{{- $footnoteRef := `\[\^[^\]]+\]` -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{{ .Title }} on {{ site.Title }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>Posts tagged {{ .Title }} on {{ site.Title }}</description>
+    <language>{{ site.Language.Locale }}</language>
+    {{- with .OutputFormats.Get "LinkedInFeed" }}
+    {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
+    {{- end }}
+    {{- range .Pages.ByDate.Reverse }}
+      {{- if not .IsPage }}{{ continue }}{{ end }}
+      {{- $opening := "" }}
+      {{- range split .RawContent "\n\n" }}
+        {{- $block := strings.TrimSpace . }}
+        {{- if or (not $block) (findRE $nonProse $block 1) }}{{ continue }}{{ end }}
+        {{- $opening = $block }}
+        {{- break }}
+      {{- end }}
+      {{- $text := "" }}
+      {{- if and $opening (not (strings.HasSuffix $opening ":")) }}
+        {{- /* RenderString runs the site's link render hook, so links to other posts get their titles. */ -}}
+        {{- $text = .RenderString (replaceRE $footnoteRef "" $opening) }}
+      {{- else }}
+        {{- $text = .Summary }}
+      {{- end }}
+      {{- $text = $text | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}
+    <item>
+      <title>{{ .Title }}</title>
+      <link>{{ .Permalink }}</link>
+      <guid>{{ .Permalink }}</guid>
+      <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
+      <description>{{ $text | transform.XMLEscape | safeHTML }}</description>
+    </item>
+    {{- end }}
+  </channel>
+</rss>

@@ -46,6 +46,14 @@ timeZone = "America/Los_Angeles"
   isPlainText = true
   notAlternative = true
 
+# RSS feed of posts tagged Article, published at /tags/article/linkedin.xml. An RSS-to-LinkedIn service posts each
+# item's opening paragraph and link. Only content/tags/article/_index.md enables it. See
+# layouts/_default/term.linkedinfeed.xml.
+[outputFormats.LinkedInFeed]
+  mediaType = "application/rss+xml"
+  baseName = "linkedin"
+  notAlternative = true
+
 [markup.goldmark.renderer]
   unsafe = true
 # LaTeX math: $...$ inline and $$...$$ block, rendered at build time by render-passthrough.html.
