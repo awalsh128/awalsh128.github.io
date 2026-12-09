@@ -1,6 +1,8 @@
 ---
 title: Publishing a VS Code Extension from GitHub
-lastmod: 2026-10-03 00:00:01 -0700
+summary:
+  "Publish a VS Code extension to the Marketplace and Open VSX from GitHub Actions, with trusted publishing."
+lastmod: 2026-12-09 00:00:01 -0800
 tags:
   # keep-sorted start
   - GitHub
@@ -8,6 +10,34 @@ tags:
   - VS Code
   # keep-sorted end
 ---
+
+<!-- prettier-ignore-start -->
+> [!NOTE]
+> Update (2026-12-09): [HaaLeo/publish-vscode-extension v2.2.0](https://github.com/HaaLeo/publish-vscode-extension/releases/tag/v2.2.0)
+> now supports trusted publishing on both registries. I publish the GitHub release's VSIX with these two
+> steps, in place of `vsce publish` and semantic-release-vsce's Open VSX publish below. The job needs
+> `id-token: write`, and `steps.vsix` is a step that downloads the VSIX from the release. My
+> [gh-dev-powerpack template](https://github.com/awalsh128/gh-dev-powerpack/blob/main/templates/release/vscode-extension/.github/workflows/publish-extension.yml)
+> has the full workflow.
+>
+> ```yaml
+> - name: Publish to Open VSX
+>   uses: HaaLeo/publish-vscode-extension@f72f8a435f000ee1119a21d8344a492cb3f116e7 # v2.2.0
+>   with:
+>     trustedPublishing: true
+>     extensionFile: ${{ steps.vsix.outputs.path }}
+>     skipDuplicate: true
+>
+> - name: Publish to the Visual Studio Marketplace
+>   if: ${{ !cancelled() && steps.vsix.outcome == 'success' }}
+>   uses: HaaLeo/publish-vscode-extension@f72f8a435f000ee1119a21d8344a492cb3f116e7 # v2.2.0
+>   with:
+>     trustedPublishing: true
+>     extensionFile: ${{ steps.vsix.outputs.path }}
+>     skipDuplicate: true
+>     registryUrl: https://marketplace.visualstudio.com
+> ```
+<!-- prettier-ignore-end -->
 
 I publish my [Keep Sorted extension](https://github.com/awalsh128/vscode-keep-sorted) to both the
 [Visual Studio Marketplace](https://marketplace.visualstudio.com/) and [Open VSX](https://open-vsx.org/). I
