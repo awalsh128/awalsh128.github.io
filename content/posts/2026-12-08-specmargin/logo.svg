@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
-  <title>Spec Margin logo</title>
-  <rect width="128" height="128" rx="24" fill="#1f2937" />
-  <path d="M44 24h36l20 20v60H44z" fill="#f9fafb" />
-  <path d="M58 50h28M58 64h28M58 78h20" stroke="#1f2937" stroke-width="7" stroke-linecap="round" />
-  <rect x="22" y="44" width="12" height="40" rx="6" fill="#f59e0b" />
-</svg>
