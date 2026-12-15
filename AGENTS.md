@@ -12,9 +12,10 @@ Instructions for AI agents (Claude Code, Codex, Copilot, Cursor, ...) working in
 - A post whose slug matches one of my repositories that has a GitHub Pages site sets `slug: <repo>-release`,
   or the repo's site takes over its URL ([docs/posts.md](docs/posts.md), "Release posts").
 - Post images go in a page bundle (`content/posts/YYYY-MM-DD-slug/index.md`), never under `static/`.
-- Generated files are never edited by hand: the project list in `content/_index.md`, the library list in
-  `content/api.md`, `content/resume.pdf`, `data/linkedin_recommendations.json`, `data/popular_posts.json`, and
-  `.tar.gz` bundle archives. `content/resume.md` is the single source of the resume and stays in this repo.
+- Generated files are never edited by hand: the project and contribution lists in `content/_index.md`, the
+  library list in `content/api.md`, `content/resume.pdf`, `data/linkedin_recommendations.json`,
+  `data/popular_posts.json`, and `.tar.gz` bundle archives. `content/resume.md` is the single source of the
+  resume and stays in this repo.
 - Wrap Markdown at 110 columns; Prettier does it (`proseWrap: always`), width comes from `.editorconfig`.
 
 ## Read before you start
@@ -23,7 +24,7 @@ Instructions for AI agents (Claude Code, Codex, Copilot, Cursor, ...) working in
   [docs/posts.md](docs/posts.md).
 - Any prose for the site or on Andrew's behalf (posts, page copy, reading list, release notes): never invent
   his experiences or opinions; leave a `TODO(andrew):` placeholder for what's needed.
-- The resume, homepage projects or Posts section, CSS overrides, or page backgrounds:
+- The resume, homepage projects, contributions or Posts section, CSS overrides, or page backgrounds:
   [docs/site.md](docs/site.md).
 
 ## Scripts
