@@ -101,7 +101,10 @@
               </div>
             {{ end }}
           </div>
-          {{- /* Override: the posts section comes first, above the intro and the projects and contributions in .Content. */ -}}
+          {{- /* Override: the intro (front matter `intro`) and the posts come first, above the projects and contributions in .Content. */ -}}
+          {{ with .Params.intro }}
+            <div class="home-intro">{{ . | markdownify }}</div>
+          {{ end }}
           <section class="home-section home-posts w-full text-left">
             {{ partial "recent-articles/main.html" . }}
           </section>

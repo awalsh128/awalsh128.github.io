@@ -40,7 +40,8 @@ generated, so GitHub's search is the list. Edit the link if the search changes.
 
 `layouts/partials/recent-articles/main.html` replaces Blowfish's "Recent" list with a "Posts" section of
 `homepage.showRecentItems` cards. `layouts/partials/home/background.html` (a copy of Blowfish's, marked
-"Override") puts that section above the page content, so it comes before the projects and contributions. All
+"Override") puts the intro (front matter `intro` in `content/_index.md`) and that section above the page content, so
+they come before the projects and contributions. All
 three homepage section headings share the `home-section-title` style in `assets/css/custom/20-home.css`. The
 cards are chosen in this order:
 
