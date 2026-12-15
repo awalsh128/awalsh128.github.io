@@ -5,7 +5,8 @@ on:
     branches: [main]
   # Rebuild on January 1 (08:05 UTC, just after midnight Pacific) so the footer's copyright year, which is set at
   # build time, rolls over even without a push.
-  # Also rebuild weekly (Mondays, 08:05 UTC) so the homepage project list picks up repository changes.
+  # Also rebuild weekly (Mondays, 08:05 UTC) so the homepage project list and contributions pick up
+  # changes on GitHub.
   schedule:
     - cron: "5 8 1 1 *"
     - cron: "5 8 * * 1"
@@ -50,6 +51,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/update_projects.py
+      # A failed search keeps the committed list instead of blocking the deploy.
+      - name: Refresh homepage contributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/update_contributions.py || echo "::warning::Contributions not refreshed."
       # Fail when a copied Blowfish layout drifts from the theme (docs/site.md, "Year grouping").
       - name: Check theme overrides
         run: scripts/check_theme_overrides.sh

@@ -7,12 +7,13 @@
 #            sync and the PDF and archive rebuilds, which depend on what is staged.
 #
 # 1. Sync the homepage project list and project logos with the REPOS list in update_projects.py.
-# 2. Sync the API page with the repositories that publish API docs (update_apis.py).
-# 3. Refresh the homepage's popular posts from the newest Search Console export in ~/Downloads.
-# 4. Refresh the resume page's LinkedIn recommendations from the newest LinkedIn data export in ~/Downloads.
-# 5. Regenerate content/resume.pdf when the resume changes.
-# 6. Check the copied Blowfish layouts against the theme when go.mod or go.sum changes.
-# 7. Rebuild post download archives (e.g. scaffold.tar.gz) when the folder they're built from changes.
+# 2. Sync the homepage community contributions with my pull requests on GitHub (update_contributions.py).
+# 3. Sync the API page with the repositories that publish API docs (update_apis.py).
+# 4. Refresh the homepage's popular posts from the newest Search Console export in ~/Downloads.
+# 5. Refresh the resume page's LinkedIn recommendations from the newest LinkedIn data export in ~/Downloads.
+# 6. Regenerate content/resume.pdf when the resume changes.
+# 7. Check the copied Blowfish layouts against the theme when go.mod or go.sum changes.
+# 8. Rebuild post download archives (e.g. scaffold.tar.gz) when the folder they're built from changes.
 
 # shellcheck source=common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
@@ -41,6 +42,7 @@ run_sync() {
 
 # Without gh or a network this keeps the list and logos already in the working tree.
 run_sync "homepage projects" update_projects.py content/_index.md assets/img/projects
+run_sync "community contributions" update_contributions.py content/_index.md
 if [ "${local_only}" -eq 0 ]; then
   run_sync "API page" update_apis.py content/api.md
 else
