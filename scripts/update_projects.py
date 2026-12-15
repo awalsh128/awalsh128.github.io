@@ -3,8 +3,8 @@
 """Sync the homepage project list with a hardcoded list of GitHub repositories.
 
 Each repository in REPOS is validated through the GitHub CLI (`gh`): it must exist and be reachable, otherwise
-the script fails. The bullet list between the projects markers in content/_index.md is then rewritten inside a
-collapsed <details> block, with the "Projects" heading as its toggle and a heading per group of REPOS. Each
+the script fails. The bullet list between the projects markers in content/_index.md is then rewritten under a
+"Projects" heading, with a heading per group of REPOS, always expanded. Each
 bullet starts with the project's icon (the `project-icon` shortcode), links the repository name to GitHub, and
 ends with the first sentence of its description.
 
@@ -26,7 +26,7 @@ from project_logos import sync_logos
 
 DEFAULT_OUTPUT = ROOT_DIR / "content" / "_index.md"
 # Projects shown on the homepage, grouped by type. Groups and the repositories in them render in this order,
-# each group under its own heading inside the collapsed block.
+# each group under its own heading, always expanded.
 REPOS = {
     "GitHub Actions and CI/CD": [
         "awalsh128/cache-apt-pkgs-action",
@@ -93,10 +93,7 @@ def render(groups: dict[str, list[dict]]) -> str:
         bullets = "\n".join(render_bullet(repo) for repo in repos)
         sections.append(f"### {group}\n\n{bullets}")
     body = "\n\n".join(sections)
-    # The section heading is the toggle, so the list collapses under it (styled in
-    # assets/css/custom/20-home.css).
-    summary = '<summary><h2 id="projects">My Open Source Projects</h2></summary>'
-    return f"<details>\n{summary}\n\n{body}\n\n</details>"
+    return f'<h2 id="projects" class="home-section-title">My Open Source Projects</h2>\n\n{body}'
 
 
 def main() -> int:
