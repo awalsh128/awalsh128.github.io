@@ -19,6 +19,9 @@
     "**/build/**",
     "**/public/**",
     "**/static/**",
-    "^content/posts/2025-12-25-vscode-keep-sorted/index\\.md$"
+    "^content/posts/2025-12-25-vscode-keep-sorted/index\\.md$",
+    "^worktrees/contributions-link/content/posts/2025-12-25-vscode-keep-sorted/index\\.md$",
+    "^worktrees/main-1/content/posts/2025-12-25-vscode-keep-sorted/index\\.md$",
+    "^worktrees/main-1-pane/content/posts/2025-12-25-vscode-keep-sorted/index\\.md$"
   ]
 }
