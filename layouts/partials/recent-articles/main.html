@@ -34,20 +34,17 @@
 {{- end -}}
 
 {{- if site.Params.homepage.showRecent | default false }}
-  <h2 class="mt-8 text-2xl font-extrabold mb-10">Posts</h2>
+  <h2 id="posts" class="home-section-title">Posts</h2>
   <section class="w-full grid gap-4 sm:grid-cols-2 md:grid-cols-3">
     {{- range $shown }}
       {{ partial "article-link/card.html" . }}
     {{- end }}
   </section>
   {{- if site.Params.homepage.showMoreLink | default false }}
-    <div class="mt-10 flex justify-center">
+    <p class="home-more">
       <a href="{{ site.Params.homepage.showMoreLinkDest | default "/posts/" | relLangURL }}">
-        <button
-          class="bg-transparent hover:text-primary-500 prose dark:prose-invert font-semibold py-2 px-4 border border-primary-500 hover:border-transparent rounded">
-          {{ i18n "recent.show_more" | markdownify }}
-        </button>
+        {{ i18n "recent.show_more" | markdownify }}
       </a>
-    </div>
+    </p>
   {{- end }}
 {{- end }}
