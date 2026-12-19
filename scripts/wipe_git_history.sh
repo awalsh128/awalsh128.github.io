@@ -16,11 +16,12 @@ set -euo pipefail
 
 # shellcheck source=common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+# shellcheck source=lib/scripts-common/all.sh
+source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/lib/scripts-common/all.sh"
 cd "${root}"
 
-branch="$(git branch --show-current)"
-[[ "${branch}" == main ]] || fail "check out main first (on '${branch}')."
-[[ -z "$(git status --porcelain)" ]] || fail "the working tree is not clean; commit or stash first."
+git_require_branch main
+git_require_clean
 git fetch --quiet origin
 old_head="$(git rev-parse main)"
 [[ "${old_head}" == "$(git rev-parse origin/main)" ]] ||
@@ -38,8 +39,7 @@ if ((${#others[@]} > 0)); then
   printf '  %s\n' "${others[@]}" >&2
 fi
 
-read -r -p 'Type "wipe" to replace origin/main with one commit: ' answer
-[[ "${answer}" == wipe ]] || fail "aborted; nothing changed."
+prompt_typed wipe 'Type "wipe" to replace origin/main with one commit:' || fail "aborted; nothing changed."
 
 # Until the push succeeds, main is untouched. On any failure, return to it and drop the temporary branch.
 # After success both are already done, so this does nothing.

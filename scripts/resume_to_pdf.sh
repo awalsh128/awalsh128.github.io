@@ -14,6 +14,8 @@ set -euo pipefail
 
 # shellcheck source=common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+# shellcheck source=lib/scripts-common/all.sh
+source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/lib/scripts-common/all.sh"
 hugo="${root}/.tools/hugo"
 output="${1:-${root}/content/resume.pdf}"
 page="resume/index.html"
@@ -26,12 +28,10 @@ find_chrome() {
     return
   fi
   local cmd
-  for cmd in google-chrome google-chrome-stable chromium chromium-browser; do
-    if command -v "${cmd}" > /dev/null; then
-      command -v "${cmd}"
-      return
-    fi
-  done
+  if cmd="$(cmd_first_of google-chrome google-chrome-stable chromium chromium-browser)"; then
+    command -v "${cmd}"
+    return
+  fi
   local cache="${PLAYWRIGHT_BROWSERS_PATH:-${HOME}/.cache/ms-playwright}"
   local candidate
   for candidate in \
@@ -47,13 +47,14 @@ find_chrome() {
 chrome="$(find_chrome)"
 [[ -n "${chrome}" ]] || fail "no Chrome/Chromium found; set CHROME or run scripts/setup_dev.sh."
 
-work="$(mktemp -d)"
+# Set before tempdir_make, which chains its own cleanup onto this EXIT trap.
 server_pid=""
-cleanup() {
+stop_server() {
   [[ -n "${server_pid}" ]] && kill "${server_pid}" 2> /dev/null || true
-  rm -rf "${work}"
 }
-trap cleanup EXIT
+trap stop_server EXIT
+declare work
+tempdir_make work
 
 port="$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')"
 base="http://127.0.0.1:${port}/"
@@ -64,11 +65,7 @@ info "building site..."
 
 python3 -m http.server "${port}" --bind 127.0.0.1 --directory "${work}/site" > /dev/null 2>&1 &
 server_pid=$!
-for _ in $(seq 50); do
-  curl -fs -o /dev/null "${base}${page}" && break
-  sleep 0.1
-done
-curl -fs -o /dev/null "${base}${page}" || fail "local server did not start on port ${port}."
+retry_until 5 1 curl -fs -o /dev/null "${base}${page}" || fail "local server did not start on port ${port}."
 
 # Print with Chrome's sandbox first. Hosts that block unprivileged user namespaces (Ubuntu's AppArmor default,
 # kernel.apparmor_restrict_unprivileged_userns=1) crash it at startup, so retry once without the sandbox; the

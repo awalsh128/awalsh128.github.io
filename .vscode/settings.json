@@ -4,6 +4,9 @@
     "editor.defaultFormatter": "charliermarsh.ruff"
   },
   "shellcheck.executablePath": "${workspaceFolder}/.tools/shellcheck",
+  "shellcheck.ignorePatterns": {
+    "scripts/lib/scripts-common/**": true
+  },
   "workbench.externalBrowser": "brave",
   "files.watcherExclude": {
     "**/node_modules/**": true,

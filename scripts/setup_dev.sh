@@ -13,13 +13,15 @@ set -euo pipefail
 
 # shellcheck source=common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+# shellcheck source=lib/scripts-common/all.sh
+source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/lib/scripts-common/all.sh"
 tools_dir="${root}/.tools"
 hugo="${tools_dir}/hugo"
 workflow="${root}/.github/workflows/hugo.yml"
 
 # Prerequisites. Go is required by Hugo to fetch the theme module; gh is only needed by the pre-commit hook.
 for cmd in git go python3 curl tar node npm; do
-  command -v "${cmd}" > /dev/null || fail "${cmd} is required but not installed."
+  cmd_require "${cmd}"
 done
 if ! command -v gh > /dev/null; then
   info "warning: gh CLI not found; the pre-commit hook will skip syncing homepage projects."

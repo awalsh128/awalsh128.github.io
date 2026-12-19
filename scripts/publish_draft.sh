@@ -18,7 +18,7 @@
 # Usage:
 #   scripts/publish_draft.sh              publish every draft marked `draft: false`
 #   scripts/publish_draft.sh <name>...    only these drafts, by name (2026-11-21-skills)
-#   scripts/publish_draft.sh -n           list what would be published, change nothing
+#   scripts/publish_draft.sh -n           list what would be published, change nothing (or set DRY_RUN=1)
 #   scripts/publish_draft.sh --keep-source   copy the posts and stop: nothing is committed or pushed, and they stay in
 #                                         the private repo. The publish-posts workflow uses it: it opens the PR,
 #                                         and the private repo's remove-published workflow clears the post after
@@ -30,16 +30,19 @@ set -euo pipefail
 
 # shellcheck source=common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+# shellcheck source=lib/scripts-common/all.sh
+source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/lib/scripts-common/all.sh"
 
 drafts_repo="${DRAFTS_REPO:-${root}/../awalsh128.github.io.private}"
 posts_dir="${root}/content/posts"
-dry_run=0
 keep_source=0
 wanted=()
 
 for arg in "$@"; do
+  # DRY_RUN is read by dryrun_enabled.
+  # shellcheck disable=SC2034
   case "${arg}" in
-    -n | --dry-run) dry_run=1 ;;
+    -n | --dry-run) DRY_RUN=1 ;;
     --keep-source) keep_source=1 ;;
     -*) fail "unknown option: ${arg}" ;;
     *) wanted+=("${arg%/}") ;;
@@ -116,11 +119,12 @@ if [[ ${#ready[@]} -eq 0 ]]; then
   exit 0
 fi
 printf '  %s\n' "${ready[@]}" >&2
-[[ ${dry_run} -eq 1 ]] && exit 0
+dryrun_enabled && exit 0
 
 # Publishing pushes main, so check that it can before copying anything.
 if [[ ${keep_source} -eq 0 ]]; then
-  [[ "$(git -C "${root}" branch --show-current)" == "main" ]] || fail "switch to main first: publishing pushes main"
+  cd "${root}"
+  git_require_branch main
   git -C "${root}" fetch -q origin main
   git -C "${root}" merge-base --is-ancestor origin/main HEAD || fail "main is behind origin/main: pull first"
 fi
@@ -146,8 +150,8 @@ done
 
 hugo_bin="${root}/.tools/hugo"
 [[ -x "${hugo_bin}" ]] || hugo_bin="hugo"
-build_dir="$(mktemp -d)"
-trap 'rm -rf "${build_dir}"' EXIT
+declare build_dir
+tempdir_make build_dir
 info "building the site to check the new posts"
 if ! (cd "${root}" && HUGO_ENVIRONMENT=production "${hugo_bin}" --gc --minify -d "${build_dir}" > /dev/null); then
   undo

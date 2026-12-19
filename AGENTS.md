@@ -31,9 +31,13 @@ Instructions for AI agents (Claude Code, Codex, Copilot, Cursor, ...) working in
 
 - Keep each script in `scripts/` small and readable: one job per script, short enough to read in one sitting
   (aim for under 150 lines). When a script outgrows that, split a self-contained part into its own script.
-- Shell scripts and git hooks source `scripts/common.sh` for the repo root and the `info` / `fail` helpers,
-  and new shared shell functions go there instead of being copied between scripts. Keep it POSIX `sh`, since
-  Husky runs hooks with `sh`.
+- Shell scripts and git hooks source `scripts/common.sh` for the repo root and the `info` / `fail` helpers.
+  Keep it POSIX `sh`, since Husky runs hooks with `sh`.
+- Bash scripts (not hooks or anything run by `sh`) also source the vendored
+  [scripts-common](https://github.com/awalsh128/scripts-common) modules in `scripts/lib/scripts-common/` for
+  command checks, temp dirs, dry runs, prompts, polling and git checks. Use those before writing a new shared
+  shell function; put one that only this repo needs in `scripts/common.sh`. Don't edit the vendored folder:
+  update it with `scripts/lib/scripts-common/update.sh` and commit the result.
 
 ## Pinned posts
 
