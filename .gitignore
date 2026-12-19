@@ -5,3 +5,4 @@ resources/_gen/
 .tools/
 **/__pycache__
 node_modules/
+.wrangler/
