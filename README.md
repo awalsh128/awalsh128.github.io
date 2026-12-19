@@ -69,8 +69,8 @@ python3 scripts/update_projects.py --output -
 
 ## Homepage contributions
 
-The contributions section in `content/_index.md` is a link to a live GitHub search for my pull requests to other
-people's public repositories, so nothing is generated.
+The contributions section in `content/_index.md` is a link to a live GitHub search for my pull requests to
+other people's public repositories, so nothing is generated.
 
 ## API page
 
@@ -94,4 +94,5 @@ hugo mod get -u github.com/nunocoracao/blowfish/v2
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/hugo.yml`, which builds and deploys to GitHub Pages.
+Pushing to `main` runs `.github/workflows/hugo.yml`, which builds and deploys to GitHub Pages, and to
+Cloudflare once that is set up ([docs/cloudflare.md](docs/cloudflare.md)).
