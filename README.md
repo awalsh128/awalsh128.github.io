@@ -34,7 +34,7 @@ passes its arguments to `hugo server`.
 | `content/_index.md` | Homepage content (projects list above recent posts)             |
 | `content/*.md`      | Standalone pages (resume, API)                                  |
 | `content/reading/`  | Reading list (`_index.md`) and one page per book recap          |
-| `static/`           | Files copied as-is (`/assets/...` images and PDFs, `CNAME`)     |
+| `static/`           | Files copied as-is (`/assets/...` images and PDFs)              |
 | `assets/img/`       | Images processed by the theme (avatar, homepage background)     |
 | `assets/icons/`     | Custom icons; the file name is the author-link key and tooltip  |
 | `scripts/`          | Dev setup, resume export normalizer, and homepage projects sync |
@@ -94,5 +94,6 @@ hugo mod get -u github.com/nunocoracao/blowfish/v2
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/hugo.yml`, which builds and deploys to GitHub Pages, and to
-Cloudflare once that is set up ([docs/cloudflare.md](docs/cloudflare.md)).
+Pushing to `main` runs `.github/workflows/hugo.yml`, which builds the site and deploys it to a Cloudflare
+Worker. The Worker passes paths the site doesn't have to GitHub Pages, which hosts my repositories' project
+sites. Setup and the move from GitHub Pages are in [docs/cloudflare.md](docs/cloudflare.md).

@@ -10,7 +10,7 @@ Instructions for AI agents (Claude Code, Codex, Copilot, Cursor, ...) working in
 - Posts are `content/posts/YYYY-MM-DD-slug.md`; the filename sets the date and the `/slug/` URL. Don't rename
   existing posts, since that breaks published URLs and Disqus threads.
 - A post whose slug matches one of my repositories that has a GitHub Pages site sets `slug: <repo>-release`,
-  or the repo's site takes over its URL ([docs/posts.md](docs/posts.md), "Release posts").
+  or the post hides the repo's site ([docs/posts.md](docs/posts.md), "Release posts").
 - Post images go in a page bundle (`content/posts/YYYY-MM-DD-slug/index.md`), never under `static/`.
 - Generated files are never edited by hand: the project and contribution lists in `content/_index.md`, the
   library list in `content/api.md`, `content/resume.pdf`, `data/linkedin_recommendations.json`,
@@ -44,22 +44,26 @@ Whenever you publish a post or pin or unpin one, review the pins: list them with
 `grep -l '^pinned:' -r content/posts`, then ask Andrew whether to unpin any pinned more than three months ago
 or superseded by a newer post. Change pins only on his answer.
 
-## Drafts stay private
+## Drafts
 
-This repo is public, so unpublished posts never go in it, not even as `draft: true`, untracked files, or a
-stash.
+Drafts are posts in `content/posts/` whose front matter has `draft: true`. Production builds skip them, and
+`scripts/preview.sh -D` shows them locally. The repo is private but the site is public, so a draft is never
+deployed until its `draft: true` line is gone.
+
+- Start a draft with `draft: true`, named as the post will be. Keep agent prompt files in a bundle as
+  `agent.md`.
+- A draft is ready when Andrew says so: resolve every `TODO(andrew):`, remove the `draft:` line, and push
+  `main`, which deploys it. Never remove `draft: true` on your own.
+
+### Until the drafts repo is merged
+
+This section applies until `scripts/merge_drafts_repo.sh` has run ([docs/cloudflare.md](docs/cloudflare.md));
+delete it then. Until then the repo may still be public, so no draft goes in it, not even as `draft: true`, an
+untracked file or a stash.
 
 - Write drafts in the private repo `awalsh128/awalsh128.github.io.private` (cloned at
-  `../awalsh128.github.io.private`), under `posts/` with the same name a post would get here
-  (`posts/YYYY-MM-DD-slug/index.md` for a bundle). Commit them there.
-- Preview drafts with the local-only `hugo.local.toml` (listed in `.git/info/exclude`, never committed):
-  `scripts/preview.sh -D --config hugo.toml,hugo.local.toml`. If it is missing, recreate it from the private
-  repo's README ("Serve the drafts"). Production builds don't read it, so drafts can't be published by
-  accident.
+  `../awalsh128.github.io.private`) under `posts/`, and preview them with the local-only `hugo.local.toml`:
+  `scripts/preview.sh -D --config hugo.toml,hugo.local.toml` (the private repo's README, "Serve the drafts").
 - If you find a draft in this repo, move it to the private repo and remove it here.
-- A draft is ready when Andrew says so: set `draft: false` in its front matter in the private repo. Its
-  Publish posts workflow then opens the PR here (`publish/<slug>`), or run `scripts/publish_draft.sh` by hand
-  (the script's header says what it does; `-n` lists what it would publish). Run by hand, the script opens no
-  PR: it commits the new posts here and pushes `main`, which deploys them, then commits and pushes their
-  deletion in the private repo. Drafts with no `draft` key or `draft: true` are never published. The Octo STS
-  policy that lets the workflow open the PR is `.github/chainguard/publish-post.sts.yaml`.
+- A ready draft gets `draft: false` in the private repo; its Publish posts workflow opens the PR here, or
+  `scripts/publish_draft.sh` publishes it by hand (its header says how).

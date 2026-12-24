@@ -14,9 +14,10 @@ Pinning a post to the top of the homepage is covered in AGENTS.md ("Pinned posts
 
 ## Release posts
 
-GitHub Pages serves a repository's own site at `/<repo>/`, ahead of any page here, so a post named after such
-a repository can't be reached. Give it `slug: <repo>-release` in its front matter and keep the filename. Check
-whether the repository has a site with `gh api repos/awalsh128/<repo> --jq .has_pages`.
+The site's Worker serves a repository's GitHub Pages site at `/<repo>/` only when no page here has that path,
+so a post named after such a repository hides the repository's site. Give it `slug: <repo>-release` in its
+front matter and keep the filename. Check whether the repository has a site with
+`gh api repos/awalsh128/<repo> --jq .has_pages`.
 
 ## Page bundles
 

@@ -1,4 +1,5 @@
-name: Deploy Hugo site to Pages
+# Builds the site and deploys it to the Cloudflare Worker, with a stored Cloudflare API token.
+name: Deploy Hugo site to Cloudflare
 
 on:
   push:
@@ -13,12 +14,9 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-  attestations: write
 
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: false
 
 defaults:
@@ -28,6 +26,7 @@ defaults:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     env:
       HUGO_VERSION: 0.165.0
     steps:
@@ -41,7 +40,6 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       # Regenerate the homepage project list and logos from REPOS in update_projects.py, as the pre-commit hook does.
       # The result is only built, not committed. The recommendations (local LinkedIn export), resume PDF (needs a
       # browser) and bundle archives (committed alongside their folders) are refreshed at commit time and have nothing
@@ -57,19 +55,8 @@ jobs:
         env:
           HUGO_ENVIRONMENT: production
         run: hugo --gc --minify
-      # Sign the scripts posts tell readers to download, so they can check a file came from this repo's build with
-      # `gh attestation verify <file> --repo awalsh128/awalsh128.github.io`, independent of the site serving it.
-      - name: Attest downloadable scripts
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
-        with:
-          subject-path: public/**/*.sh
-      # Hidden files must be included (v4 dropped them by default) or /.well-known/ is left out of the site.
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
-        with:
-          path: ./public
-          include-hidden-files: true
+      # Hidden files must be included or /.well-known/ is left out of the site.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: vars.CLOUDFLARE_ACCOUNT_ID != ''
         with:
           name: site
           path: ./public
@@ -77,18 +64,7 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
-
-  # Runs beside the Pages deploy until the domain moves (docs/cloudflare.md).
-  cloudflare:
-    needs: build
-    if: vars.CLOUDFLARE_ACCOUNT_ID != '' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

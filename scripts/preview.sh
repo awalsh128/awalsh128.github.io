@@ -3,7 +3,7 @@
 # Without gh or a network, the preview uses the list and logos already in the working tree.
 #
 # Usage: scripts/preview.sh [hugo server arguments]
-#   scripts/preview.sh -D --config hugo.toml,hugo.local.toml   include the private drafts
+#   scripts/preview.sh -D   include drafts
 
 # shellcheck source=common.sh
 . "$(dirname "$0")/common.sh"
