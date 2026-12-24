@@ -48,22 +48,11 @@ or superseded by a newer post. Change pins only on his answer.
 
 Drafts are posts in `content/posts/` whose front matter has `draft: true`. Production builds skip them, and
 `scripts/preview.sh -D` shows them locally. The repo is private but the site is public, so a draft is never
-deployed until its `draft: true` line is gone.
+deployed until its `draft: true` line is gone. Until the repo is private
+([docs/cloudflare.md](docs/cloudflare.md), step 4), no draft goes in it, not even as `draft: true`, an
+untracked file or a stash.
 
 - Start a draft with `draft: true`, named as the post will be. Keep agent prompt files in a bundle as
   `agent.md`.
 - A draft is ready when Andrew says so: resolve every `TODO(andrew):`, remove the `draft:` line, and push
   `main`, which deploys it. Never remove `draft: true` on your own.
-
-### Until the drafts repo is merged
-
-This section applies until `scripts/merge_drafts_repo.sh` has run ([docs/cloudflare.md](docs/cloudflare.md));
-delete it then. Until then the repo may still be public, so no draft goes in it, not even as `draft: true`, an
-untracked file or a stash.
-
-- Write drafts in the private repo `awalsh128/awalsh128.github.io.private` (cloned at
-  `../awalsh128.github.io.private`) under `posts/`, and preview them with the local-only `hugo.local.toml`:
-  `scripts/preview.sh -D --config hugo.toml,hugo.local.toml` (the private repo's README, "Serve the drafts").
-- If you find a draft in this repo, move it to the private repo and remove it here.
-- A ready draft gets `draft: false` in the private repo; its Publish posts workflow opens the PR here, or
-  `scripts/publish_draft.sh` publishes it by hand (its header says how).

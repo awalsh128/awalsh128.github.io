@@ -1,8 +1,7 @@
 # Cloudflare hosting and the private repo
 
-The site is served by a Cloudflare Worker, so this repository can be private and hold the drafts that used to
-live in `awalsh128/awalsh128.github.io.private`. GitHub Pages on the free plan needs a public repository;
-Cloudflare doesn't.
+The site is served by a Cloudflare Worker, so this repository can be private and hold unpublished drafts.
+GitHub Pages on the free plan needs a public repository; Cloudflare doesn't.
 
 The Worker (`wrangler.toml`, `cloudflare/worker.js`) serves `public/`. A path with no file there is fetched
 from `awalsh128.github.io`, so my repositories' project sites stay at `www.awalsh128.com/<repo>/`.
@@ -94,18 +93,10 @@ What changes:
 
 Check: the next push still builds in Cloudflare, and `https://www.awalsh128.com/` still loads.
 
-### 5. Merge the drafts repo
+### 5. Bring the drafts in
 
-Only once step 4 is done. The script checks that the repo is private, and refuses to run otherwise.
+Only once step 4 is done: until then, a draft committed here is public.
 
-1. Pull `main` in both repos and leave both working trees clean.
-2. Run `scripts/merge_drafts_repo.sh` on `main`. It merges the drafts repo with its history: drafts go to
-   `content/posts/`, its README to `docs/admin.md`, and its old Blogger and Jekyll exports to `archive/`. It
-   removes the scripts that only served the public repo (`scripts/publish_draft.sh` and the Octo STS policy
-   the drafts repo's workflow used, `scripts/wipe_git_history.sh`, and itself), and builds the site. It lists
-   any post marked `draft: false`, which goes live on the next push.
-3. Review with `git log --stat -3`, then `git push origin main`.
-4. Delete the "Until the drafts repo is merged" section of `AGENTS.md`, and update `docs/admin.md`'s hosting
-   section to say the site is on Cloudflare.
-5. Archive the drafts repo so its workflows stop: `gh repo archive awalsh128/awalsh128.github.io.private`.
-6. On each machine, delete `hugo.local.toml`, its line in `.git/info/exclude`, and the drafts repo's clone.
+1. Add each draft as `content/posts/YYYY-MM-DD-slug/index.md` (or `.md`) with `draft: true` in its front
+   matter. `scripts/preview.sh -D` shows it locally; production builds leave it out.
+2. Delete the sentence in `AGENTS.md` ("Drafts") that keeps drafts out until the repo is private.
