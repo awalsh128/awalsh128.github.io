@@ -43,13 +43,14 @@ Do these together: the site is unreachable between items 1 and 3.
 
 1. In this repository's Pages settings, remove the custom domain. Left in place, `awalsh128.github.io` keeps
    redirecting to `www.awalsh128.com` and the Worker loops.
-2. In Cloudflare DNS for `awalsh128.com`, delete the `CNAME` for `www` and the four `A` records for the bare
-   domain that point at GitHub. Leave the Search Console `TXT` and the email routing `MX` and SPF records.
+2. In Cloudflare DNS for `awalsh128.com`, delete the GitHub Pages records listed under "Remove" in
+   `cloudflare/dns-import.zone`: the `CNAME` for `www`, and the four `A` and four `AAAA` records for the bare
+   domain. Leave the Search Console `TXT` and the email routing `MX` and SPF records.
 3. In Workers & Pages > `awalsh128-com` > Settings > Domains & Routes, add `www.awalsh128.com` as a custom
    domain. Cloudflare creates its DNS record and certificate.
-4. Add a proxied DNS record for the bare domain (`AAAA`, name `@`, content `100::`) and a redirect rule
-   (Rules > Redirect Rules) from `awalsh128.com` to `https://www.awalsh128.com`, keeping the path and query
-   string, status 301.
+4. Import `cloudflare/dns-import.zone` (DNS > Records > Import and Export), which adds the proxied record for
+   the bare domain. Then add a redirect rule (Rules > Redirect Rules) from `awalsh128.com` to
+   `https://www.awalsh128.com`, keeping the path and query string, status 301.
 5. Check, from a private window: `https://www.awalsh128.com/`, a post, `/feed.xml`, a project site such as
    `/ts-apt/` and a missing path (expect the site's 404 page). Check that `https://awalsh128.com/resume/`
    redirects to `https://www.awalsh128.com/resume/`.

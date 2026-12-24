@@ -1,0 +1,25 @@
+; DNS records for awalsh128.com once the site is served by the Cloudflare Worker (docs/cloudflare.md, "Move the
+; domain"). Import it in Cloudflare under DNS > Records > Import and Export.
+;
+; An import only adds records. Delete the GitHub Pages records listed under "Remove" by hand first, and add
+; www.awalsh128.com as a custom domain of the awalsh128-com Worker, which creates the www record itself.
+$ORIGIN awalsh128.com.
+$TTL 1
+
+; Add: the bare domain, proxied so the redirect rule to https://www.awalsh128.com can answer it. 100:: is a
+; placeholder address that never receives traffic.
+awalsh128.com.  1  IN  AAAA  100::  ; cf_tags=cf-proxied:true
+
+; Remove: GitHub Pages records, as found in live DNS on 2026-12-24.
+; awalsh128.com.      1  IN  A      185.199.108.153
+; awalsh128.com.      1  IN  A      185.199.109.153
+; awalsh128.com.      1  IN  A      185.199.110.153
+; awalsh128.com.      1  IN  A      185.199.111.153
+; awalsh128.com.      1  IN  AAAA   2606:50c0:8000::153
+; awalsh128.com.      1  IN  AAAA   2606:50c0:8001::153
+; awalsh128.com.      1  IN  AAAA   2606:50c0:8002::153
+; awalsh128.com.      1  IN  AAAA   2606:50c0:8003::153
+; www.awalsh128.com.  1  IN  CNAME  awalsh128.github.io.
+
+; Keep: already in the zone and unchanged, so they aren't imported again. Email routing (three MX records to
+; route1-3.mx.cloudflare.net and the SPF TXT) and the Google Search Console verification TXT.
