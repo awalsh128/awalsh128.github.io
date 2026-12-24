@@ -4,7 +4,7 @@ The site is served by a Cloudflare Worker, so this repository can be private and
 live in `awalsh128/awalsh128.github.io.private`. GitHub Pages on the free plan needs a public repository;
 Cloudflare doesn't.
 
-The Worker (`wrangler.jsonc`, `cloudflare/worker.js`) serves `public/`. A path with no file there is fetched
+The Worker (`wrangler.toml`, `cloudflare/worker.js`) serves `public/`. A path with no file there is fetched
 from `awalsh128.github.io`, so my repositories' project sites stay at `www.awalsh128.com/<repo>/`.
 
 Cloudflare builds and deploys it on every push to `main` through its GitHub app (Workers Builds), so GitHub
@@ -22,7 +22,7 @@ These are the manual steps, in order. Each says what to check before going on.
 The repository is already connected through Cloudflare's GitHub app. In Workers & Pages > the connected
 Worker > Settings > Build:
 
-1. Check the Worker's name is `awalsh128-com`, the `name` in `wrangler.jsonc`. Workers Builds fails when they
+1. Check the Worker's name is `awalsh128-com`, the `name` in `wrangler.toml`. Workers Builds fails when they
    differ; rename one to match.
 2. Build configuration: build command `scripts/build_site.sh`, deploy command `npx wrangler@4.176.0 deploy`,
    root directory `/`.
@@ -48,7 +48,7 @@ the lykotek.com sync in Actions fails, since it waits for `www.awalsh128.com` to
 
 ### 3. Move the domain without an outage
 
-The Worker runs on the route `www.awalsh128.com/*` (`wrangler.jsonc`), which only takes effect while the `www`
+The Worker runs on the route `www.awalsh128.com/*` (`wrangler.toml`), which only takes effect while the `www`
 DNS record is proxied. Moving traffic is a proxy toggle that can be undone, and GitHub Pages keeps serving
 behind Cloudflare until step 4. Project sites keep working throughout: while this repository's Pages site
 still holds the domain, the Worker passes their paths to GitHub through the proxied record. Don't stay in this

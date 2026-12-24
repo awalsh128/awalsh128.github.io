@@ -1,0 +1,16 @@
+# The Cloudflare Worker that serves the site, built and deployed by Workers Builds (docs/cloudflare.md).
+# Workers Builds needs name to match the Worker the repository is connected to.
+name = "awalsh128-com"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-12-01"
+
+# Leave not_found_handling unset, so a path with no file reaches the Worker.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# A route, not a custom domain: it serves only while the www record is proxied, so the move to Cloudflare is a
+# proxy toggle that can be undone.
+[[routes]]
+pattern = "www.awalsh128.com/*"
+zone_name = "awalsh128.com"
