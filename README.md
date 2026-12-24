@@ -98,3 +98,6 @@ Pushing to `main` starts a Cloudflare Workers Build, which runs `scripts/build_s
 to a Cloudflare Worker. The Worker passes paths the site doesn't have to GitHub Pages, which hosts my
 repositories' project sites. Setup and the move from GitHub Pages are in
 [docs/cloudflare.md](docs/cloudflare.md).
+
+Accounts and settings behind the site (domain, DNS, Search Console, Disqus) are in
+[docs/admin.md](docs/admin.md).
