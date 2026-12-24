@@ -10,8 +10,9 @@
 #   scripts/site/  -> archive/jekyll/        old Jekyll posts and drafts
 #
 # and drops the rest (its workflows, publish scripts and editor config, which this repo already has). It then
-# merges that into the current branch, removes the tooling that published drafts across the two repos, and
-# builds the site as production does. Nothing is pushed.
+# merges that into the current branch and removes the scripts that only made sense while this repo was public:
+# the cross-repo draft publishing, the history wipe (it would erase the merged drafts' history), and this
+# script. Last, it builds the site as production does. Nothing is pushed.
 #
 # Usage: scripts/merge_drafts_repo.sh
 #
@@ -60,10 +61,13 @@ git fetch --quiet "${clone}" HEAD
 git -c core.hooksPath=/dev/null merge --quiet --allow-unrelated-histories --no-edit \
   -m "chore: merge the private drafts repo" FETCH_HEAD
 
-git rm --quiet scripts/publish_draft.sh .github/chainguard/publish-post.sts.yaml
-git -c core.hooksPath=/dev/null commit --quiet -m "chore: remove cross-repo draft publishing
+# Removing this script while it runs is safe: bash keeps the open file until it exits.
+git rm --quiet scripts/publish_draft.sh .github/chainguard/publish-post.sts.yaml \
+  scripts/wipe_git_history.sh scripts/merge_drafts_repo.sh
+git -c core.hooksPath=/dev/null commit --quiet -m "chore: remove scripts for the public repo
 
-Drafts now live in content/posts with draft: true, so nothing copies them between repos."
+Drafts now live in content/posts with draft: true, so nothing copies them between repos. A history
+wipe would now erase the drafts' history, and the merge is done."
 
 info "building the site as production does."
 HUGO_ENVIRONMENT=production "${root}/.tools/hugo" --gc --minify --quiet --destination "${build_dir}"

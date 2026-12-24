@@ -101,8 +101,9 @@ Only once step 4 is done. The script checks that the repo is private, and refuse
 1. Pull `main` in both repos and leave both working trees clean.
 2. Run `scripts/merge_drafts_repo.sh` on `main`. It merges the drafts repo with its history: drafts go to
    `content/posts/`, its README to `docs/admin.md`, and its old Blogger and Jekyll exports to `archive/`. It
-   removes `scripts/publish_draft.sh` and the Octo STS policy the drafts repo's workflow used, and builds the
-   site. It lists any post marked `draft: false`, which goes live on the next push.
+   removes the scripts that only served the public repo (`scripts/publish_draft.sh` and the Octo STS policy
+   the drafts repo's workflow used, `scripts/wipe_git_history.sh`, and itself), and builds the site. It lists
+   any post marked `draft: false`, which goes live on the next push.
 3. Review with `git log --stat -3`, then `git push origin main`.
 4. Delete the "Until the drafts repo is merged" section of `AGENTS.md`, and update `docs/admin.md`'s hosting
    section to say the site is on Cloudflare.
