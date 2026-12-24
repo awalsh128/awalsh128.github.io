@@ -5,37 +5,45 @@ live in `awalsh128/awalsh128.github.io.private`. GitHub Pages on the free plan n
 Cloudflare doesn't.
 
 The Worker (`wrangler.jsonc`, `cloudflare/worker.js`) serves `public/`. A path with no file there is fetched
-from `awalsh128.github.io`, so my repositories' project sites stay at `www.awalsh128.com/<repo>/`. The
-`deploy` job in `.github/workflows/hugo.yml` deploys it on every push to `main`.
+from `awalsh128.github.io`, so my repositories' project sites stay at `www.awalsh128.com/<repo>/`.
+
+Cloudflare builds and deploys it on every push to `main` through its GitHub app (Workers Builds), so GitHub
+holds no Cloudflare credential. The build runs `scripts/build_site.sh`, which installs the Hugo version in
+`.hugo-version`. `.github/workflows/hugo.yml` only waits for that deploy (it reads `/version.txt`) and then
+starts lykotek.com's post sync.
 
 ## Moving over
 
 These are the manual steps, in order. Each says what to check before going on.
 
-### 1. Give the workflow Cloudflare access (before merging)
+### 1. Configure the Cloudflare build (before merging)
 
-The deploy job fails without these, so set them before the change that adds it reaches `main`.
+The repository is already connected through Cloudflare's GitHub app. In Workers & Pages > the connected
+Worker > Settings > Build:
 
-1. In Cloudflare, under My Profile > API Tokens, create a token from the "Edit Cloudflare Workers" template,
-   limited to this account and the `awalsh128.com` zone.
-2. Store it, and the account ID (Workers & Pages overview, right-hand column), in this repository:
+1. Check the Worker's name is `awalsh128-com`, the `name` in `wrangler.jsonc`. Workers Builds fails when they
+   differ; rename one to match.
+2. Build configuration: build command `scripts/build_site.sh`, deploy command `npx wrangler@4.176.0 deploy`,
+   root directory `/`.
+3. Branch control: production branch `main`. Turn off preview builds unless you want a preview of every
+   branch.
+4. Build variables and secrets: none are needed. Hugo comes from `.hugo-version`, and the build image's Go and
+   Python are new enough. Without `gh`, the build uses the committed homepage project list.
 
-   ```sh
-   gh secret set CLOUDFLARE_API_TOKEN
-   gh variable set CLOUDFLARE_ACCOUNT_ID
-   ```
-
-Optionally, try the Worker locally first: `.tools/hugo --gc --minify && npx wrangler@4.176.0 dev`.
+Optionally, try the Worker locally first: `scripts/build_site.sh && npx wrangler@4.176.0 dev`.
 
 ### 2. Merge and check the `workers.dev` address
 
 Merging stops the GitHub Pages deploys. Pages keeps serving its last build at `www.awalsh128.com`, so nothing
-visible changes yet, but don't publish a post until step 3 is done: it would only reach the Worker.
+visible changes yet, but don't publish a post until step 3 is done: it would only reach the Worker. Until then
+the lykotek.com sync in Actions fails, since it waits for `www.awalsh128.com` to serve the new build.
 
-1. Merge the pull request and watch the run: `gh run watch`.
-2. Open the `https://awalsh128-com.<subdomain>.workers.dev` address the deploy step prints. Check the
-   homepage, a post, `/feed.xml` and `/resume/`. Project site paths such as `/ts-apt/` redirect to
-   `www.awalsh128.com` until the domain moves; that is expected.
+1. Merge the pull request and watch the build in Workers & Pages > `awalsh128-com` > Deployments.
+2. Open the `https://awalsh128-com.<subdomain>.workers.dev` address shown there. Check the homepage, a post,
+   `/feed.xml`, `/resume/` and `/version.txt` (the merged commit). Project site paths such as `/ts-apt/`
+   redirect to `www.awalsh128.com` until the domain moves; that is expected.
+3. In Settings > Domains & Routes, check the route `www.awalsh128.com/*` is listed. If the deploy couldn't add
+   it, add it there.
 
 ### 3. Move the domain without an outage
 
@@ -51,8 +59,6 @@ phase for weeks, since GitHub may fail to renew its certificate for `www` behind
    - SSL/TLS > Edge Certificates: check the Universal certificate is active, and turn on Always Use HTTPS.
    - Rules > Redirect Rules: redirect hostname `awalsh128.com` to `https://www.awalsh128.com` with the path,
      keeping the query string, status 301. It only runs on proxied traffic.
-   - Workers & Pages > `awalsh128-com` > Settings > Domains & Routes: check the route `www.awalsh128.com/*` is
-     listed. The deploy creates it.
 2. Cut over. In DNS, set the `www` `CNAME` to Proxied, then the four `A` and four `AAAA` records of the bare
    domain.
 3. Check, from a private window: `curl -sI https://www.awalsh128.com/ | grep -i '^server'` says `cloudflare`;
@@ -84,7 +90,7 @@ What changes:
 - CodeQL is gone: code scanning isn't free on a private repository, so its workflow was removed.
 - Actions minutes count against the free plan's monthly allowance. The weekly rebuild is well inside it.
 
-Check: `gh run list --limit 1` still deploys on the next push, and `https://www.awalsh128.com/` still loads.
+Check: the next push still builds in Cloudflare, and `https://www.awalsh128.com/` still loads.
 
 ### 5. Merge the drafts repo
 

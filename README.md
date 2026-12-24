@@ -12,9 +12,9 @@ After cloning, run the setup script once. It needs Git, Go, Python 3, and curl (
 scripts/setup_dev.sh
 ```
 
-It installs Hugo extended into `.tools/` (git-ignored) at the same version CI uses (`HUGO_VERSION` in
-`.github/workflows/hugo.yml`), installs [Husky](https://typicode.github.io/husky/) to enable the git hooks in
-`.husky/`, and runs a test build.
+It installs Hugo extended into `.tools/` (git-ignored) at the version in `.hugo-version`, which the Cloudflare
+build also uses, installs [Husky](https://typicode.github.io/husky/) to enable the git hooks in `.husky/`, and
+runs a test build.
 
 ## Local preview
 
@@ -94,6 +94,7 @@ hugo mod get -u github.com/nunocoracao/blowfish/v2
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/hugo.yml`, which builds the site and deploys it to a Cloudflare
-Worker. The Worker passes paths the site doesn't have to GitHub Pages, which hosts my repositories' project
-sites. Setup and the move from GitHub Pages are in [docs/cloudflare.md](docs/cloudflare.md).
+Pushing to `main` starts a Cloudflare Workers Build, which runs `scripts/build_site.sh` and deploys the site
+to a Cloudflare Worker. The Worker passes paths the site doesn't have to GitHub Pages, which hosts my
+repositories' project sites. Setup and the move from GitHub Pages are in
+[docs/cloudflare.md](docs/cloudflare.md).

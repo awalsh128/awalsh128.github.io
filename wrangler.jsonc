@@ -1,4 +1,5 @@
-// The Cloudflare Worker that serves the site. See docs/cloudflare.md.
+// The Cloudflare Worker that serves the site, built and deployed by Workers Builds (docs/cloudflare.md).
+// Workers Builds needs "name" to match the Worker the repository is connected to.
 {
   "name": "awalsh128-com",
   "main": "cloudflare/worker.js",
