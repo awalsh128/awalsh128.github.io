@@ -5,8 +5,8 @@
 # Usage: scripts/build_site.sh
 #
 # It refreshes the homepage project list through gh when it can, and otherwise builds with the committed list,
-# which the pre-commit hook keeps current. It writes the built commit to /version.txt, so the lykotek.com sync in
-# .github/workflows/hugo.yml can tell when the deploy is live.
+# which the pre-commit hook keeps current. It writes the built commit to /version.txt, which
+# scripts/wait_for_deploy.sh reads to tell when the deploy is live.
 
 set -eu
 

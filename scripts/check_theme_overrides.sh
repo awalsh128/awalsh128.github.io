@@ -4,7 +4,7 @@
 # layouts/_default/list.html and term.html are copies of Blowfish's with GroupByDate changed to GroupByLastmod
 # (docs/site.md, "Year grouping"). After undoing that one change they must equal the theme's file, so a theme
 # upgrade that touches them shows up here instead of silently diverging. Fix by re-copying the theme's file
-# and reapplying the change. Run by the Hugo deploy workflow; run it by hand after bumping Blowfish.
+# and reapplying the change. Run by scripts/build_site.sh; run it by hand after bumping Blowfish.
 
 # shellcheck source=common.sh
 . "$(dirname "$0")/common.sh"

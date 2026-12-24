@@ -24,20 +24,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
+      contents: read # For checkout, and to compare the live commit with this one.
       id-token: write # For OIDC: exchanged with Octo STS for a token that can start lykotek.com's workflow.
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       # A failed or slow Cloudflare build fails this job, so a broken deploy shows up in Actions too.
       - name: Wait for the deploy of this commit
         env:
+          GH_TOKEN: ${{ github.token }}
           COMMIT: ${{ github.sha }}
-        run: |
-          for _ in $(seq 60); do
-            live="$(curl -fsS "https://www.awalsh128.com/version.txt?${COMMIT}" || true)"
-            if [[ "${live}" == "${COMMIT}" ]]; then exit 0; fi
-            sleep 15
-          done
-          echo "::error::www.awalsh128.com isn't serving ${COMMIT} after 15 minutes; check the Cloudflare build."
-          exit 1
+        run: scripts/wait_for_deploy.sh "${COMMIT}"
       - name: Create lykotek.com token
         id: octo-sts
         uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05 # v1.1.1
