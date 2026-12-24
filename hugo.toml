@@ -9,9 +9,9 @@ timeZone = "America/Los_Angeles"
 [module]
   [module.hugoVersion]
     extended = true
-    min = "0.141.0"
+    min = "0.170.0"
   [[module.imports]]
-    path = "github.com/nunocoracao/blowfish/v2"
+    path = "github.com/nunocoracao/blowfish/v3"
 
 [pagination]
   pagerSize = 20
@@ -134,9 +134,11 @@ timeZone = "America/Los_Angeles"
     cardView = true
     layoutBackgroundBlur = true
 
+  # Blowfish v3 fades heroes out on scroll by default; "classic" keeps the v2 blur.
   [params.article]
     showHero = true
     heroStyle = "background"
+    layoutBackgroundBlurStyle = "classic"
     showDateUpdated = true
     showTableOfContents = true
     showTaxonomies = true
@@ -149,16 +151,19 @@ timeZone = "America/Los_Angeles"
   [params.list]
     showHero = true
     heroStyle = "background"
+    layoutBackgroundBlurStyle = "classic"
     showSummary = true
     groupByYear = true
 
   [params.taxonomy]
     showHero = true
     heroStyle = "background"
+    layoutBackgroundBlurStyle = "classic"
 
   [params.term]
     showHero = true
     heroStyle = "background"
+    layoutBackgroundBlurStyle = "classic"
 
 [related]
   threshold = 80

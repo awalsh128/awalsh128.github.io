@@ -89,7 +89,7 @@ If `gh` is unavailable or the query fails, the hook warns and the commit proceed
 ## Theme updates
 
 ```sh
-hugo mod get -u github.com/nunocoracao/blowfish/v2
+hugo mod get -u github.com/nunocoracao/blowfish/v3
 ```
 
 ## Deployment

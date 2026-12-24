@@ -1,0 +1,13 @@
+{{- /* Copied from Blowfish v3.14.0 layouts/index.html; the only change: no posts list after the homepage layout, since partials/home/background.html shows the posts above the projects. */ -}}
+{{ define "main" }}
+  {{ if .Site.Params.homepage.layoutSwitcher | default false }}
+    {{ partial "home/layout-switcher.html" . }}
+  {{ else }}
+    {{ $partial := print "home/" .Site.Params.homepage.layout ".html" }}
+    {{ if templates.Exists ( printf "partials/%s" $partial ) }}
+      {{ partial $partial . }}
+    {{ else }}
+      {{ partial "home/profile.html" . }}
+    {{ end }}
+  {{ end }}
+{{ end }}
