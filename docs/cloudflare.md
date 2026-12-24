@@ -10,7 +10,8 @@ from `awalsh128.github.io`, so my repositories' project sites stay at `www.awals
 Cloudflare builds and deploys it on every push to `main` through its GitHub app (Workers Builds), so GitHub
 holds no Cloudflare credential. The build runs `scripts/build_site.sh`, which installs the Hugo version in
 `.hugo-version`. `.github/workflows/hugo.yml` only waits for that deploy (it reads `/version.txt`) and then
-starts lykotek.com's post sync.
+starts lykotek.com's post sync. Nothing rebuilds on a schedule: the homepage project list and the footer's
+copyright year update on the next push.
 
 ## Moving over
 
@@ -88,7 +89,8 @@ What changes:
   them, and the "safer curl bash" post no longer tells readers to verify them. Its `TODO(andrew):` comments
   mark where to say what replaces that check, if anything.
 - CodeQL is gone: code scanning isn't free on a private repository, so its workflow was removed.
-- Actions minutes count against the free plan's monthly allowance. The weekly rebuild is well inside it.
+- Actions minutes count against the free plan's monthly allowance. Only the short lykotek.com sync runs there
+  now.
 
 Check: the next push still builds in Cloudflare, and `https://www.awalsh128.com/` still loads.
 
