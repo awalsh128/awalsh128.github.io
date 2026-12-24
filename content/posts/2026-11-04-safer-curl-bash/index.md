@@ -71,17 +71,9 @@ the check passes.
 less hello.sh
 ```
 
-### Checking It Came From This Site's Build
-
-The hash above lives on the same site as the file, so if someone could change one, they could change the
-other. For a check that doesn't depend on this site, every build signs the published scripts with a
-[GitHub artifact attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations).
-It ties the file to the commit and workflow that built it, signed through
-[Sigstore](https://www.sigstore.dev/).
-
-```bash
-gh attestation verify hello.sh --repo awalsh128/awalsh128.github.io
-```
+<!-- TODO(andrew): The section "Checking It Came From This Site's Build" was removed when the site repo went
+private, because readers can no longer verify its attestations. Say here, if you want, how readers can trust the
+hash now that it lives on the same site as the file. -->
 
 ## What About Other Tools?
 
@@ -104,8 +96,8 @@ trusting a third party.
 - **It's not a sandbox.** The script runs as you, with everything you can touch. A hash only proves you got
   the bytes you expected, not that they're safe. Read the script first.
 - **The hash is only as good as where it came from.** If the hash and the script come from the same site,
-  someone who can change one can usually change both. The attestation check above is the way around that for
-  this site.
+  someone who can change one can usually change both. <!-- TODO(andrew): what readers can do about that for
+  this site, if anything. -->
 - **Changing a script breaks old commands.** That's on purpose: a command you copied last year fails instead
   of running something you never saw.
 - **It can't see past the first script.** If that script downloads and runs something else, that part is up to
@@ -127,8 +119,3 @@ runs.
   flags dependencies in shell scripts and workflows that aren't pinned to a hash.
 - [curl manual](https://curl.se/docs/manpage.html) - the `-q`, `--proto`, `--proto-redir`, and `--tlsv1.2`
   options used above.
-- [GitHub artifact attestations](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations) -
-  how the build signs the published scripts.
-- [SLSA build provenance](https://slsa.dev/spec/v1.0/provenance) - the OpenSSF format for recording which
-  build produced a file, which GitHub's attestations follow.
-- [Sigstore](https://www.sigstore.dev/) - the signing service behind the attestations.

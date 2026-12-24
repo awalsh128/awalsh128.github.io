@@ -64,10 +64,10 @@ What changes:
 
 - GitHub unpublishes this repository's Pages site. My other repositories' project sites keep working.
 - GitHub erases the repository's stars and watchers, and detaches any public forks.
-- Links to this repository's files on github.com stop working for readers. The "safer curl bash" post tells
-  readers to run `gh attestation verify ... --repo awalsh128/awalsh128.github.io`, which won't work any more
-  (artifact attestations need GitHub Enterprise Cloud on a private repository), so the workflow no longer
-  makes them.
+- Links to this repository's files on github.com stop working for readers.
+- Artifact attestations need GitHub Enterprise Cloud on a private repository, so the workflow no longer makes
+  them, and the "safer curl bash" post no longer tells readers to verify them. Its `TODO(andrew):` comments
+  mark where to say what replaces that check, if anything.
 - CodeQL is gone: code scanning isn't free on a private repository, so its workflow was removed.
 - Actions minutes count against the free plan's monthly allowance. The weekly rebuild is well inside it.
 
