@@ -11,12 +11,22 @@ export default {
     target.search = url.search;
 
     const response = await fetch(new Request(target, request), { redirect: "manual" });
+    if (redirectsTo(response, url.host)) {
+      // While this repository's Pages site still holds the domain, GitHub sends project sites back here. On a
+      // route, a subrequest to the Worker's own host skips the Worker and reaches the DNS record's origin, GitHub.
+      return fetch(request);
+    }
     if (response.status === 404) {
       return notFound(url, env);
     }
     return keepOnThisHost(response, target, url);
   },
 };
+
+function redirectsTo(response, host) {
+  const location = response.headers.get("Location");
+  return location !== null && new URL(location, PAGES_ORIGIN).host === host;
+}
 
 async function notFound(url, env) {
   const page = await env.ASSETS.fetch(new URL("/404", url));

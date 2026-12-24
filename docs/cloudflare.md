@@ -37,23 +37,35 @@ visible changes yet, but don't publish a post until step 3 is done: it would onl
    homepage, a post, `/feed.xml` and `/resume/`. Project site paths such as `/ts-apt/` redirect to
    `www.awalsh128.com` until the domain moves; that is expected.
 
-### 3. Move the domain
+### 3. Move the domain without an outage
 
-Do these together: the site is unreachable between items 1 and 3.
+The Worker runs on the route `www.awalsh128.com/*` (`wrangler.jsonc`), which only takes effect while the `www`
+DNS record is proxied. Moving traffic is a proxy toggle that can be undone, and GitHub Pages keeps serving
+behind Cloudflare until step 4. Project sites keep working throughout: while this repository's Pages site
+still holds the domain, the Worker passes their paths to GitHub through the proxied record. Don't stay in this
+phase for weeks, since GitHub may fail to renew its certificate for `www` behind the proxy.
 
-1. In this repository's Pages settings, remove the custom domain. Left in place, `awalsh128.github.io` keeps
-   redirecting to `www.awalsh128.com` and the Worker loops.
-2. In Cloudflare DNS for `awalsh128.com`, delete the GitHub Pages records listed under "Remove" in
-   `cloudflare/dns-import.zone`: the `CNAME` for `www`, and the four `A` and four `AAAA` records for the bare
-   domain. Leave the Search Console `TXT` and the email routing `MX` and SPF records.
-3. In Workers & Pages > `awalsh128-com` > Settings > Domains & Routes, add `www.awalsh128.com` as a custom
-   domain. Cloudflare creates its DNS record and certificate.
-4. Import `cloudflare/dns-import.zone` (DNS > Records > Import and Export), which adds the proxied record for
-   the bare domain. Then add a redirect rule (Rules > Redirect Rules) from `awalsh128.com` to
-   `https://www.awalsh128.com`, keeping the path and query string, status 301.
-5. Check, from a private window: `https://www.awalsh128.com/`, a post, `/feed.xml`, a project site such as
-   `/ts-apt/` and a missing path (expect the site's 404 page). Check that `https://awalsh128.com/resume/`
-   redirects to `https://www.awalsh128.com/resume/`.
+1. Prepare. Nothing changes for visitors yet.
+   - SSL/TLS > Overview: set the encryption mode to Full (strict), so Cloudflare reaches GitHub over HTTPS.
+     With Flexible, GitHub's redirect to HTTPS loops.
+   - SSL/TLS > Edge Certificates: check the Universal certificate is active, and turn on Always Use HTTPS.
+   - Rules > Redirect Rules: redirect hostname `awalsh128.com` to `https://www.awalsh128.com` with the path,
+     keeping the query string, status 301. It only runs on proxied traffic.
+   - Workers & Pages > `awalsh128-com` > Settings > Domains & Routes: check the route `www.awalsh128.com/*` is
+     listed. The deploy creates it.
+2. Cut over. In DNS, set the `www` `CNAME` to Proxied, then the four `A` and four `AAAA` records of the bare
+   domain.
+3. Check, from a private window: `curl -sI https://www.awalsh128.com/ | grep -i '^server'` says `cloudflare`;
+   a post, `/feed.xml`, a project site such as `/ts-apt/` and a missing path (expect the site's 404 page)
+   load; `https://awalsh128.com/resume/` redirects to `https://www.awalsh128.com/resume/`. To roll back, set
+   the records back to DNS only.
+4. Remove the custom domain in this repository's Pages settings. GitHub stops sending project sites back to
+   `www.awalsh128.com`, and the Worker fetches them from `awalsh128.github.io` directly. Check `/ts-apt/`
+   again.
+5. Tidy the bare domain: import `cloudflare/dns-import.zone` (DNS > Records > Import and Export), which adds a
+   proxied placeholder record, then delete the GitHub records it lists under "Remove". Add before deleting, so
+   the redirect rule always has a proxied record. Leave `www` as a proxied `CNAME`: the route answers before
+   it, and replacing it would leave `www` briefly without a record.
 
 ### 4. Make the repository private
 
